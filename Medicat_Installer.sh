@@ -788,7 +788,7 @@ elif grep -qs "freebsd" /etc/os-release; then
 	update_arg="update"
 elif grep -qs "nixos" /etc/os-release; then
 	os="nixos"
-	sudo=""
+	sudo="sudo"
 	pkgmgr="nix-env"
 	install_arg="-iA"
 	update_arg="--upgrade"
