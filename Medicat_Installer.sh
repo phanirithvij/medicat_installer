@@ -1026,7 +1026,9 @@ colEcho $cyanB "Installing Ventoy on$whiteB $drive"
 
 colEcho $blueB "MBR at max can do up to approximately 2.2 TB and will work with older BIOS systems and UEFI systems that support legacy operating systems. GPT can do up to 18 exabytes and will work with UEFI systems."
 
-cd ventoy #Thanks camellia from Medicat Discord for helping work around Ventoy's bullshit
+if $ventoyFS; then
+  pushd ventoy #Thanks camellia from Medicat Discord for helping work around Ventoy's bullshit
+fi
 
 if YesNo "Device partition layout defaults to MBR.  Would you like to use GPT instead? (Y/N) "; then
 	colEcho $yellowB "Using GPT"
@@ -1044,7 +1046,9 @@ else
 	fi
 fi
 
-cd ..
+if $ventoyFS; then
+  popd
+fi
 
 colEcho $cyanB "Unmounting drive$whiteB $drive"
 $sudo umount $drive
