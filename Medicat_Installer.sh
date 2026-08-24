@@ -1,4 +1,6 @@
-#!/usr/bin/env bash
+#!/usr/bin/env nix-shell
+#! nix-shell -i bash -p bash wget p7zip dosfstools ntfs3g aria2 ventoy-full exfatprogs parted
+#! nix-shell --arg config '{ allowUnfree = true; permittedInsecurePackages = [ "ventoy-1.1.17" ]; }'
 
 ScriptVersion="0024"
 
@@ -50,11 +52,10 @@ depCommands["mkntfs"]="ntfs"
 depCommands["mkfs.exfat"]="exfat"
 depCommands["parted"]="parted"
 declare -A wget
-wget["nixos"]="nixos.wget"
 wget["default"]="wget"
 declare -A zip
 zip["arch"]="p7zip"
-zip["nixos"]="nixos.p7zip"
+zip["nixos"]="p7zip"
 zip["fedora"]="p7zip p7zip-plugins"
 zip["nobara"]="p7zip-full p7zip-plugins"
 zip["centos"]="p7zip p7zip-plugins"
@@ -62,7 +63,6 @@ zip["alpine"]="7zip"
 zip["void"]="7zip"
 zip["default"]="p7zip-full"
 declare -A mkfs
-mkfs["nixos"]="nixos.dosfstools"
 mkfs["default"]="dosfstools"
 declare -A ntfs
 # mkntfs lives in ntfsprogs on RHEL-family and Arch (split from ntfs-3g in 2026).
@@ -70,13 +70,12 @@ declare -A ntfs
 ntfs["centos"]="ntfsprogs"
 ntfs["fedora"]="ntfsprogs"
 ntfs["arch"]="ntfsprogs"
-ntfs["nixos"]="nixos.ntfs3g"
+ntfs["nixos"]="ntfs3g"
 ntfs["default"]="ntfs-3g"
 declare -A aria
-aria["nixos"]="nixos.aria"
 aria["default"]="aria2"
 declare -A ventoy
-ventoy["nixos"]="nixos.ventoy-full"
+ventoy["nixos"]="ventoy-full"
 ventoy["default"]="ventoy"
 declare -A parted
 parted["default"]="parted"
@@ -258,7 +257,9 @@ function dependenciesHandler() {
 
 	colEcho $cyanB "Refreshing package indexes ($pkgmgr $update_arg)..."
 	# shellcheck disable=SC2086
-	$sudo $pkgmgr $update_arg
+	if [ "$os" != "nixos" ]; then
+	  $sudo $pkgmgr $update_arg
+	fi
 
 	colEcho $cyanB "The following dependencies will be installed (one at a time):$whiteB ${toInstall[*]}"
 	UserWait
@@ -928,7 +929,7 @@ else
 	# Check size then SHA256 of the solid Medicat .7z
 	colEcho $cyanB "Checking size and SHA256 hash of$whiteB $location$cyanB..."
 
-	fileSize=$(stat -c%s "$location" 2>/dev/null || stat -f%z "$location" 2>/dev/null || echo 0)
+	fileSize=$(stat -L -c%s "$location" 2>/dev/null || stat -L -f%z "$location" 2>/dev/null || echo 0)
 	if [[ "$fileSize" -lt "$Medicat7zMinBytes" ]]; then
 		colEcho $redB "ERROR: $location looks incomplete or truncated."
 		colEcho $cyanB "Size is$whiteB $fileSize$cyanB bytes; expected at least$whiteB $Medicat7zMinBytes$cyanB (~20 GiB)."
